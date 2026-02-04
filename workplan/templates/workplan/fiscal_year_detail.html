@@ -1,0 +1,38 @@
+{% extends "core/base.html" %}
+
+{% block title %}Fiscal Year: {{ fy.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Fiscal Year: {{ fy.name }}</h2>
+    <div>
+        <a href="{% url 'workplan:fiscal_year_update' fy.pk %}" class="btn btn-outline-primary">Edit</a>
+        <a href="{% url 'workplan:fiscal_year_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Details</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <p><strong>Start Date:</strong> {{ fy.start_date }}</p>
+            </div>
+            <div class="col-md-4">
+                <p><strong>End Date:</strong> {{ fy.end_date }}</p>
+            </div>
+            <div class="col-md-4">
+                <p><strong>Status:</strong> 
+                    {% if fy.is_current %}
+                        <span class="badge bg-success">Current</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

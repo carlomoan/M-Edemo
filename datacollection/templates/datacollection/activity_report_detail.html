@@ -1,0 +1,106 @@
+{% extends "core/base.html" %}
+
+{% block title %}Activity Report Detail{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Activity Report Detail</h2>
+    <div>
+        {% if report.status == 'draft' or user.is_superuser %}
+        <a href="{% url 'datacollection:activity_report_update' report.pk %}" class="btn btn-outline-primary">Edit</a>
+        {% endif %}
+        <a href="{% url 'datacollection:activity_report_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Report Overview</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Activity:</strong> {{ report.activity.code }} - {{ report.activity.name }}</p>
+                        <p><strong>Reporting Period:</strong> {{ report.reporting_period_start }} to {{ report.reporting_period_end }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Progress:</strong> {{ report.progress_percentage }}%</p>
+                        <p><strong>Budget Utilized:</strong> ${{ report.budget_utilized|floatformat:2 }}</p>
+                        <p><strong>Status:</strong> 
+                            <span class="badge 
+                                {% if report.status == 'approved' %}bg-success
+                                {% elif report.status == 'rejected' %}bg-danger
+                                {% elif 'review' in report.status %}bg-warning
+                                {% else %}bg-primary{% endif %}">
+                                {{ report.get_status_display }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+                <hr>
+                <div class="mb-3">
+                    <p><strong>Activities Conducted:</strong></p>
+                    <p>{{ report.activities_conducted|linebreaks }}</p>
+                </div>
+                <div class="mb-3">
+                    <p><strong>Outputs Achieved:</strong></p>
+                    <p>{{ report.outputs_achieved|linebreaks }}</p>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Challenges:</strong></p>
+                        <p>{{ report.challenges|linebreaks|default:"None reported." }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Lessons Learned:</strong></p>
+                        <p>{{ report.lessons_learned|linebreaks|default:"None reported." }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Submission Info</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Submitted By:</strong> {{ report.submitted_by.username }}</p>
+                <p><strong>Submitted At:</strong> {{ report.submitted_at|date:"Y-m-d H:i" }}</p>
+                <hr>
+                <p class="mb-1 text-muted">Review Info</p>
+                <p><strong>Reviewed By:</strong> {{ report.reviewed_by.username|default:"Pending" }}</p>
+                <p><strong>Reviewed At:</strong> {{ report.reviewed_at|date:"Y-m-d"|default:"-" }}</p>
+                {% if report.review_comments %}
+                <p><strong>Comments:</strong></p>
+                <p class="small text-muted">{{ report.review_comments }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if report.supporting_documents or report.photos %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Attachments</h5>
+            </div>
+            <div class="card-body">
+                {% if report.supporting_documents %}
+                <div class="mb-3">
+                    <a href="{{ report.supporting_documents.url }}" class="btn btn-sm btn-outline-success w-100 mb-2" target="_blank">Download Documents</a>
+                </div>
+                {% endif %}
+                {% if report.photos %}
+                <div class="mb-3 text-center">
+                    <p class="small text-muted mb-1">Attached Photo</p>
+                    <img src="{{ report.photos.url }}" class="img-fluid rounded border" alt="Activity Photo">
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

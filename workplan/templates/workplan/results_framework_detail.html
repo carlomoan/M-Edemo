@@ -1,0 +1,74 @@
+{% extends "core/base.html" %}
+
+{% block title %}Result Framework: {{ rf.code }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Result Framework Entry: {{ rf.code }}</h2>
+    <div>
+        <a href="{% url 'workplan:results_framework_update' rf.pk %}" class="btn btn-outline-primary">Edit</a>
+        <a href="{% url 'workplan:results_framework_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">General Information</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Code:</strong> {{ rf.code }}</p>
+                <p><strong>Level:</strong> {{ rf.get_level_display }}</p>
+                <p><strong>Fiscal Year:</strong> {{ rf.fiscal_year.name }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Parent Entry:</strong> {{ rf.parent.code|default:"None (Top Level)" }}</p>
+                <p><strong>Description:</strong></p>
+                <p>{{ rf.description }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Indicators</h5>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for indicator in indicators %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{% url 'workplan:indicator_detail' indicator.pk %}">{{ indicator.code }}: {{ indicator.name }}</a>
+                        <span class="badge bg-info rounded-pill">{{ indicator.get_data_type_display }}</span>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item">No indicators directly linked to this level.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Activities</h5>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for activity in activities %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{% url 'workplan:activity_detail' activity.pk %}">{{ activity.code }}: {{ activity.name }}</a>
+                        <span class="badge bg-secondary rounded-pill">{{ activity.get_status_display }}</span>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item">No activities directly linked to this level.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

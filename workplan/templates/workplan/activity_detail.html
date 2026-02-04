@@ -1,0 +1,105 @@
+{% extends "core/base.html" %}
+
+{% block title %}Activity: {{ activity.code }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Activity: {{ activity.code }}</h2>
+    <div>
+        <a href="{% url 'workplan:activity_update' activity.pk %}" class="btn btn-outline-primary">Edit</a>
+        <a href="{% url 'workplan:activity_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Activity Description</h5>
+            </div>
+            <div class="card-body">
+                <h4>{{ activity.name }}</h4>
+                <p>{{ activity.description }}</p>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Start Date:</strong> {{ activity.start_date }}</p>
+                        <p><strong>End Date:</strong> {{ activity.end_date }}</p>
+                        <p><strong>Budget Allocated:</strong> ${{ activity.budget_allocated|floatformat:2 }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Budget Spent:</strong> ${{ activity.budget_spent|floatformat:2 }}</p>
+                        <p><strong>Responsible Person:</strong> {{ activity.responsible_person|default:"-" }}</p>
+                        <p><strong>Status:</strong> 
+                            <span class="badge 
+                                {% if activity.status == 'completed' %}bg-success
+                                {% elif activity.status == 'ongoing' %}bg-primary
+                                {% elif activity.status == 'delayed' %}bg-warning
+                                {% else %}bg-secondary{% endif %}">
+                                {{ activity.get_status_display }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Implementation Reports</h5>
+                <a href="{% url 'datacollection:activity_report_create' %}?activity={{ activity.pk }}" class="btn btn-sm btn-light">New Report</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Period End</th>
+                                <th>Progress %</th>
+                                <th>Budget Used</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for report in reports %}
+                            <tr>
+                                <td>{{ report.reporting_period_end }}</td>
+                                <td>{{ report.progress_percentage }}%</td>
+                                <td>${{ report.budget_utilized|floatformat:2 }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if report.status == 'approved' %}bg-success
+                                        {% elif report.status == 'rejected' %}bg-danger
+                                        {% else %}bg-warning{% endif %}">
+                                        {{ report.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="#" class="btn btn-sm btn-outline-info">View</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-3">No reports submitted for this activity.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Linkage</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Fiscal Year:</strong> {{ activity.result_framework.fiscal_year.name }}</p>
+                <p><strong>Result Framework:</strong> <a href="{% url 'workplan:results_framework_detail' activity.result_framework.pk %}">{{ activity.result_framework.code }}</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

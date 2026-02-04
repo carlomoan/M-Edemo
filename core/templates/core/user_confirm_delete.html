@@ -1,0 +1,37 @@
+{% extends "core/base.html" %}
+
+{% block title %}Delete User{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-4">
+                <div class="d-flex align-items-center">
+                    <div class="icon-box bg-danger bg-opacity-10 rounded-2 p-2 me-3">
+                        <i class="fas fa-user-minus text-danger fa-lg"></i>
+                    </div>
+                    <h4 class="mb-0">Delete User</h4>
+                </div>
+            </div>
+            <div class="card-body py-4 text-center">
+                <i class="fas fa-exclamation-triangle text-warning fa-4x mb-4"></i>
+                <p class="lead">Are you sure you want to delete user <strong>{{ user_obj.username }}</strong>?</p>
+                <p class="text-muted">This action cannot be undone. All data associated with this user will be preserved but the user will no longer be able to log in.</p>
+                
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-flex gap-3 justify-content-center">
+                        <a href="{% url 'core:user_list' %}" class="btn btn-light rounded-pill px-4">
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger rounded-pill px-5">
+                            <i class="fas fa-trash-alt me-1"></i> Confirm Delete
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

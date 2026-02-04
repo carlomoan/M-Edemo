@@ -1,0 +1,81 @@
+{% extends "core/base.html" %}
+
+{% block title %}Import Log: {{ log.file_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Import Log: {{ log.file_name }}</h2>
+    <a href="{% url 'datacollection:import_log_list' %}" class="btn btn-secondary">Back to List</a>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Import Summary</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>File:</strong> {{ log.file_name }}</p>
+                <p><strong>Type:</strong> {{ log.file_type|upper }}</p>
+                <p><strong>Status:</strong> 
+                    <span class="badge 
+                        {% if log.status == 'completed' %}bg-success
+                        {% elif log.status == 'failed' %}bg-danger
+                        {% elif log.status == 'partial' %}bg-warning
+                        {% else %}bg-info{% endif %}">
+                        {{ log.get_status_display }}
+                    </span>
+                </p>
+                <p><strong>Imported By:</strong> {{ log.imported_by.username }}</p>
+                <p><strong>Date:</strong> {{ log.imported_at|date:"Y-m-d H:i:s" }}</p>
+                <p><strong>Completed:</strong> {{ log.completed_at|date:"Y-m-d H:i:s"|default:"-" }}</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Record Stats</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Total Records:</span>
+                    <span class="fw-bold">{{ log.total_records }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 text-success">
+                    <span>Successful:</span>
+                    <span class="fw-bold">{{ log.successful_records }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 text-danger">
+                    <span>Failed:</span>
+                    <span class="fw-bold">{{ log.failed_records }}</span>
+                </div>
+                
+                <div class="progress mt-3" style="height: 25px;">
+                    {% with success_rate=log.successful_records|default:0 %}
+                    <div class="progress-bar bg-success" role="progressbar" 
+                         style="width: {% if log.total_records %}{{ log.successful_records|add:0|floatformat:0 }}%{% else %}0%{% endif %};" 
+                         aria-valuenow="{{ log.successful_records }}" aria-valuemin="0" aria-valuemax="{{ log.total_records }}">
+                        {{ log.successful_records }}
+                    </div>
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Error Log / Details</h5>
+            </div>
+            <div class="card-body">
+                {% if log.error_log %}
+                <pre class="bg-light p-3 border rounded text-danger" style="white-space: pre-wrap;">{{ log.error_log }}</pre>
+                {% else %}
+                <p class="text-success">No errors reported during this import.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

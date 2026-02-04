@@ -1,0 +1,92 @@
+{% extends "core/base.html" %}
+
+{% block title %}Indicator Data Submissions{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center">
+        <div class="icon-box bg-primary bg-opacity-10 rounded-2 p-2 me-3">
+            <i class="fas fa-chart-bar text-primary fa-lg"></i>
+        </div>
+        <h2 class="mb-0">Indicator Data Submissions</h2>
+    </div>
+    <a href="{% url 'datacollection:indicator_data_create' %}" class="btn btn-primary rounded-pill">
+        <i class="fas fa-plus me-1"></i> New Submission
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Indicator</th>
+                        <th>Period</th>
+                        <th>End Date</th>
+                        <th>Value</th>
+                        <th>Status</th>
+                        <th>Submitted By</th>
+                        <th class="pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in data_entries %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-box bg-primary bg-opacity-10 rounded-2 p-2 me-2">
+                                    <i class="fas fa-chart-line text-primary small"></i>
+                                </div>
+                                <a href="{% url 'datacollection:indicator_data_detail' entry.pk %}" class="text-decoration-none fw-medium">{{ entry.indicator.code }}</a>
+                            </div>
+                        </td>
+                        <td>{{ entry.get_reporting_period_display }}</td>
+                        <td>{{ entry.period_end_date }}</td>
+                        <td>{{ entry.value|default:"-" }}</td>
+                        <td>
+                            <span class="badge rounded-pill 
+                                {% if entry.status == 'approved' %}bg-success
+                                {% elif entry.status == 'rejected' %}bg-danger
+                                {% elif 'review' in entry.status %}bg-warning
+                                {% else %}bg-primary{% endif %}">
+                                {{ entry.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle bg-secondary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                    <span class="text-secondary small fw-bold">{{ entry.submitted_by.username|first|upper }}</span>
+                                </div>
+                                <span class="small">{{ entry.submitted_by.username }}</span>
+                            </div>
+                        </td>
+                        <td class="pe-4">
+                            <div class="btn-group">
+                                <a href="{% url 'datacollection:indicator_data_detail' entry.pk %}" class="btn btn-sm btn-light rounded-circle" title="View">
+                                    <i class="fas fa-eye text-muted"></i>
+                                </a>
+                                {% if entry.status == 'draft' or user.is_superuser %}
+                                <a href="{% url 'datacollection:indicator_data_update' entry.pk %}" class="btn btn-sm btn-light rounded-circle" title="Edit">
+                                    <i class="fas fa-pencil-alt text-muted"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="text-muted">
+                                <i class="fas fa-inbox fa-2x mb-2"></i>
+                                <p class="mb-0">No indicator data submissions found.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

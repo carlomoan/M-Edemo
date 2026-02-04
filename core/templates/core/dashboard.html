@@ -1,0 +1,405 @@
+{% extends "core/base.html" %}
+
+{% block extra_css %}
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%);
+}
+.bg-gradient-success {
+    background: linear-gradient(135deg, #198754 0%, #0f5132 100%);
+}
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #b4890a 100%);
+}
+.bg-gradient-info {
+    background: linear-gradient(135deg, #0dcaf0 0%, #055160 100%);
+}
+.icon-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.avatar-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+.btn {
+    transition: all 0.2s ease-in-out;
+}
+.btn:hover {
+    transform: translateY(-1px);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100 bg-gradient-primary">
+            <div class="card-body d-flex align-items-center">
+                <div class="flex-shrink-0">
+                    <div class="icon-box bg-white bg-opacity-20 rounded-3 p-3">
+                        <i class="fas fa-chart-line text-white fa-2x"></i>
+                    </div>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <h6 class="text-white text-uppercase mb-1">Indicators</h6>
+                    <h3 class="text-white mb-0">{{ indicators_count }}</h3>
+                    <small class="text-white-50">Total registered</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100 bg-gradient-success">
+            <div class="card-body d-flex align-items-center">
+                <div class="flex-shrink-0">
+                    <div class="icon-box bg-white bg-opacity-20 rounded-3 p-3">
+                        <i class="fas fa-database text-white fa-2x"></i>
+                    </div>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <h6 class="text-white text-uppercase mb-1">Submissions</h6>
+                    <h3 class="text-white mb-0">{{ submissions_count }}</h3>
+                    <small class="text-white-50">Total entries</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100 bg-gradient-warning">
+            <div class="card-body d-flex align-items-center">
+                <div class="flex-shrink-0">
+                    <div class="icon-box bg-white bg-opacity-20 rounded-3 p-3">
+                        <i class="fas fa-calendar-alt text-white fa-2x"></i>
+                    </div>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <h6 class="text-white text-uppercase mb-1">Workplan</h6>
+                    <h3 class="text-white mb-0">
+                        {% if active_workplan %}
+                            {{ active_workplan.fiscal_year.name|truncatechars:15 }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </h3>
+                    <small class="text-white-50">Current AWPB</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100 bg-gradient-info">
+            <div class="card-body d-flex align-items-center">
+                <div class="flex-shrink-0">
+                    <div class="icon-box bg-white bg-opacity-20 rounded-3 p-3">
+                        <i class="fas fa-wallet text-white fa-2x"></i>
+                    </div>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <h6 class="text-white text-uppercase mb-1">Budget</h6>
+                    <h3 class="text-white mb-0" id="budget-utilization-text">0%</h3>
+                    <small class="text-white-50">Utilization</small>
+                    {% if pending_reviews_count > 0 %}
+                    <span class="badge bg-danger position-absolute top-0 end-0 m-3">{{ pending_reviews_count }} pending</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <div class="d-flex align-items-center">
+                    <div class="icon-box bg-primary bg-opacity-10 rounded-2 p-2 me-2">
+                        <i class="fas fa-chart-pie text-primary"></i>
+                    </div>
+                    <h6 class="mb-0">Data Submission Status</h6>
+                </div>
+            </div>
+            <div class="card-body">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <div class="d-flex align-items-center">
+                    <div class="icon-box bg-success bg-opacity-10 rounded-2 p-2 me-2">
+                        <i class="fas fa-tasks text-success"></i>
+                    </div>
+                    <h6 class="mb-0">Activity Status</h6>
+                </div>
+            </div>
+            <div class="card-body">
+                <canvas id="activityChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <div class="d-flex align-items-center">
+                    <div class="icon-box bg-warning bg-opacity-10 rounded-2 p-2 me-2">
+                        <i class="fas fa-trophy text-warning"></i>
+                    </div>
+                    <h6 class="mb-0">Top Indicators</h6>
+                </div>
+            </div>
+            <div class="card-body">
+                <canvas id="performanceChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Submissions Table -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-0 py-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <div class="icon-box bg-info bg-opacity-10 rounded-2 p-2 me-2">
+                    <i class="fas fa-clock text-info"></i>
+                </div>
+                <h6 class="mb-0">Recent Submissions</h6>
+            </div>
+            <a href="{% url 'datacollection:indicator_data_list' %}" class="btn btn-sm btn-outline-primary rounded-pill">
+                View All <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Indicator</th>
+                        <th>Period</th>
+                        <th>Value</th>
+                        <th>Status</th>
+                        <th>Submitted By</th>
+                        <th>Date</th>
+                        <th class="pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in recent_submissions %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-box bg-primary bg-opacity-10 rounded-2 p-2 me-2">
+                                    <i class="fas fa-chart-bar text-primary small"></i>
+                                </div>
+                                <a href="{% url 'datacollection:indicator_data_detail' sub.pk %}" class="text-decoration-none fw-medium">{{ sub.indicator.code }}</a>
+                            </div>
+                        </td>
+                        <td>{{ sub.reporting_period }}</td>
+                        <td>{{ sub.value|default:"-" }}</td>
+                        <td>
+                            <span class="badge rounded-pill 
+                                {% if sub.status == 'approved' %}bg-success
+                                {% elif sub.status == 'rejected' %}bg-danger
+                                {% elif 'review' in sub.status %}bg-warning
+                                {% else %}bg-primary{% endif %}">
+                                {{ sub.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle bg-secondary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                    <span class="text-secondary small fw-bold">{{ sub.submitted_by.username|first|upper }}</span>
+                                </div>
+                                <span class="small">{{ sub.submitted_by.username }}</span>
+                            </div>
+                        </td>
+                        <td>{{ sub.created_at|date:"Y-m-d" }}</td>
+                        <td class="pe-4">
+                            <a href="{% url 'datacollection:indicator_data_detail' sub.pk %}" class="btn btn-sm btn-light rounded-circle" title="View Details">
+                                <i class="fas fa-eye text-muted"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="text-muted">
+                                <i class="fas fa-inbox fa-2x mb-2"></i>
+                                <p class="mb-0">No recent submissions found.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-0 py-3">
+        <div class="d-flex align-items-center">
+            <div class="icon-box bg-primary bg-opacity-10 rounded-2 p-2 me-2">
+                <i class="fas fa-bolt text-primary"></i>
+            </div>
+            <h6 class="mb-0">Quick Actions</h6>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <a href="{% url 'datacollection:indicator_data_create' %}" class="btn btn-primary w-100 h-100 d-flex align-items-center justify-content-center py-3 rounded-3">
+                    <i class="fas fa-plus-circle me-2 fa-lg"></i>
+                    <span>Submit New Data</span>
+                </a>
+            </div>
+            {% if pending_reviews_count > 0 %}
+            <div class="col-md-4">
+                <a href="{% url 'datacollection:review_list' %}" class="btn btn-warning w-100 h-100 d-flex align-items-center justify-content-center py-3 rounded-3">
+                    <i class="fas fa-clipboard-check me-2 fa-lg"></i>
+                    <span>Review Pending ({{ pending_reviews_count }})</span>
+                </a>
+            </div>
+            {% endif %}
+            <div class="col-md-4">
+                <a href="{% url 'datacollection:export_indicator_data_excel' %}" class="btn btn-success w-100 h-100 d-flex align-items-center justify-content-center py-3 rounded-3">
+                    <i class="fas fa-file-excel me-2 fa-lg"></i>
+                    <span>Export Report</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if active_workplan %}
+<!-- Active Workplan Details -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 py-3">
+        <div class="d-flex align-items-center">
+            <div class="icon-box bg-info bg-opacity-10 rounded-2 p-2 me-2">
+                <i class="fas fa-project-diagram text-info"></i>
+            </div>
+            <h6 class="mb-0">Active Workplan: {{ active_workplan.fiscal_year.name }}</h6>
+        </div>
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-4">{{ active_workplan.description }}</p>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="p-4 bg-light rounded-3">
+                    <p class="mb-1 text-muted small text-uppercase fw-bold">Total Budget</p>
+                    <h3 class="text-primary mb-0">${{ active_workplan.total_budget|floatformat:2 }}</h3>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <p class="mb-2 text-muted small text-uppercase fw-bold">Execution Progress</p>
+                <div class="progress" style="height: 35px;">
+                    <div id="budget-progress-bar" class="progress-bar bg-success rounded-3" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                        <span class="fw-bold">0%</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mt-2 text-muted small">
+                    <span>$0 spent</span>
+                    <span>{{ active_workplan.total_budget|floatformat:2 }} budget</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    // Data from Django
+    const statusLabels = {{ status_labels|safe }};
+    const statusCounts = {{ status_counts|safe }};
+    const activityLabels = {{ activity_labels|safe }};
+    const activityCounts = {{ activity_counts|safe }};
+    const budgetData = {{ budget_data|safe }};
+    const perfLabels = {{ perf_labels|safe }};
+    const perfValues = {{ perf_values|safe }};
+
+    // Submissions Status Chart
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                data: statusCounts,
+                backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#0dcaf0'],
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    // Activity Status Chart
+    new Chart(document.getElementById('activityChart'), {
+        type: 'bar',
+        data: {
+            labels: activityLabels,
+            datasets: [{
+                label: 'Activities',
+                data: activityCounts,
+                backgroundColor: '#0d6efd'
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // Indicator Performance Chart
+    new Chart(document.getElementById('performanceChart'), {
+        type: 'bar',
+        data: {
+            labels: perfLabels,
+            datasets: [{
+                label: 'Achievement %',
+                data: perfValues,
+                backgroundColor: '#198754'
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            scales: {
+                x: { beginAtZero: true, max: 100 }
+            }
+        }
+    });
+
+    // Budget Progress calculation
+    if (budgetData && budgetData.total_budget > 0) {
+        const percent = Math.round((budgetData.spent / budgetData.total_budget) * 100);
+        const progressBar = document.getElementById('budget-progress-bar');
+        const budgetText = document.getElementById('budget-utilization-text');
+        
+        if (progressBar) {
+            progressBar.style.width = percent + '%';
+            progressBar.innerText = percent + '%';
+        }
+        if (budgetText) {
+            budgetText.innerText = percent + '%';
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "core/base.html" %}
+
+{% block title %}Report Template: {{ template.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Report Template: {{ template.name }}</h2>
+    <div>
+        <a href="{% url 'reports:report_template_update' template.pk %}" class="btn btn-outline-primary">Edit</a>
+        <a href="{% url 'reports:report_template_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Template Details</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">{{ template.description }}</p>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Report Type:</strong> {{ template.get_report_type_display }}</p>
+                        <p><strong>Includes Charts:</strong> {{ template.includes_charts|yesno:"Yes,No" }}</p>
+                        <p><strong>Includes Tables:</strong> {{ template.includes_tables|yesno:"Yes,No" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Status:</strong> 
+                            {% if template.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Created By:</strong> {{ template.created_by.username }}</p>
+                        <p><strong>Created At:</strong> {{ template.created_at|date:"Y-m-d H:i" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Template Structure (JSON)</h5>
+            </div>
+            <div class="card-body">
+                <pre class="bg-light p-3 border rounded"><code>{{ template.template_structure|pprint }}</code></pre>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body d-grid gap-2">
+                <a href="{% url 'reports:generated_report_create' %}?template={{ template.id }}" class="btn btn-primary">Generate Report Now</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

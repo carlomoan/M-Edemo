@@ -1,0 +1,37 @@
+{% extends "core/base.html" %}
+
+{% block title %}Dashboards{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Dashboards</h2>
+    <a href="{% url 'reports:dashboard_create' %}" class="btn btn-primary">Configure Dashboard</a>
+</div>
+
+<div class="row">
+    {% for dashboard in dashboards %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ dashboard.name }}</h5>
+                {% if dashboard.is_default %}
+                <span class="badge bg-success">Default</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ dashboard.description|truncatechars:100 }}</p>
+                <p class="card-text text-muted"><strong>Role:</strong> {{ dashboard.role }}</p>
+            </div>
+            <div class="card-footer bg-white border-top-0 d-flex justify-content-between">
+                <a href="{% url 'reports:dashboard_render' dashboard.pk %}" class="btn btn-outline-primary btn-sm">View</a>
+                <a href="{% url 'reports:dashboard_update' dashboard.pk %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <p class="text-muted">No custom dashboards configured.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

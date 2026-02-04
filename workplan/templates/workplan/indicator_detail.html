@@ -1,0 +1,104 @@
+{% extends "core/base.html" %}
+
+{% block title %}Indicator: {{ indicator.code }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Indicator: {{ indicator.code }}</h2>
+    <div>
+        <a href="{% url 'workplan:indicator_update' indicator.pk %}" class="btn btn-outline-primary">Edit</a>
+        <a href="{% url 'workplan:indicator_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Indicator Definition</h5>
+            </div>
+            <div class="card-body">
+                <h4>{{ indicator.name }}</h4>
+                <p class="text-muted">{{ indicator.definition }}</p>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Data Type:</strong> {{ indicator.get_data_type_display }}</p>
+                        <p><strong>Unit of Measure:</strong> {{ indicator.unit_of_measure|default:"-" }}</p>
+                        <p><strong>Reporting Frequency:</strong> {{ indicator.get_reporting_frequency_display }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Baseline Value:</strong> {{ indicator.baseline_value|default:"-" }} ({{ indicator.baseline_year|default:"-" }})</p>
+                        <p><strong>Annual Target:</strong> {{ indicator.annual_target|default:"-" }}</p>
+                        <p><strong>Responsible Person:</strong> {{ indicator.responsible_person|default:"-" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Performance Data History</h5>
+                <a href="{% url 'datacollection:indicator_data_create' %}?indicator={{ indicator.pk }}" class="btn btn-sm btn-light">Submit Data</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Period</th>
+                                <th>End Date</th>
+                                <th>Value</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entry in data_entries %}
+                            <tr>
+                                <td>{{ entry.get_reporting_period_display }}</td>
+                                <td>{{ entry.period_end_date }}</td>
+                                <td>{{ entry.value|default:"-" }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if entry.status == 'approved' %}bg-success
+                                        {% elif entry.status == 'rejected' %}bg-danger
+                                        {% else %}bg-warning{% endif %}">
+                                        {{ entry.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="#" class="btn btn-sm btn-outline-info">View</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-3">No data submissions for this indicator.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Linkage</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Fiscal Year:</strong> {{ indicator.result_framework.fiscal_year.name }}</p>
+                <p><strong>Result Framework:</strong> <a href="{% url 'workplan:results_framework_detail' indicator.result_framework.pk %}">{{ indicator.result_framework.code }}</a></p>
+                <p><strong>Status:</strong> 
+                    {% if indicator.is_active %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-danger">Inactive</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "core/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-4">
+                <div class="d-flex align-items-center">
+                    <div class="icon-box bg-primary bg-opacity-10 rounded-2 p-2 me-3">
+                        <i class="fas fa-clipboard-list text-primary fa-lg"></i>
+                    </div>
+                    <h4 class="mb-0">{{ form_obj.name }}</h4>
+                </div>
+            </div>
+            <div class="card-body py-4">
+                <p class="text-muted mb-4">{{ form_obj.description }}</p>
+                
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% for field in form_obj.form_structure %}
+                    <div class="mb-4">
+                        <label for="{{ field.name }}" class="form-label fw-semibold">
+                            {{ field.label }}
+                            {% if field.required %}<span class="text-danger">*</span>{% endif %}
+                        </label>
+                        
+                        {% if field.type == 'text' %}
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0">
+                                <i class="fas fa-font text-muted"></i>
+                            </span>
+                            <input type="text" name="{{ field.name }}" id="{{ field.name }}" class="form-control" {% if field.required %}required{% endif %} placeholder="Enter {{ field.label|lower }}">
+                        </div>
+                        
+                        {% elif field.type == 'number' %}
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0">
+                                <i class="fas fa-hashtag text-muted"></i>
+                            </span>
+                            <input type="number" name="{{ field.name }}" id="{{ field.name }}" class="form-control" step="any" {% if field.required %}required{% endif %} placeholder="Enter value">
+                        </div>
+                        
+                        {% elif field.type == 'date' %}
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0">
+                                <i class="fas fa-calendar text-muted"></i>
+                            </span>
+                            <input type="date" name="{{ field.name }}" id="{{ field.name }}" class="form-control" {% if field.required %}required{% endif %}>
+                        </div>
+                        
+                        {% elif field.type == 'textarea' %}
+                        <textarea name="{{ field.name }}" id="{{ field.name }}" class="form-control" rows="4" {% if field.required %}required{% endif %} placeholder="Enter {{ field.label|lower }}"></textarea>
+                        
+                        {% elif field.type == 'select' %}
+                        <select name="{{ field.name }}" id="{{ field.name }}" class="form-select" {% if field.required %}required{% endif %}>
+                            <option value="">Select an option...</option>
+                            {% for option in field.options %}
+                            <option value="{{ option.value }}">{{ option.label }}</option>
+                            {% endfor %}
+                        </select>
+                        
+                        {% endif %}
+                        
+                        {% if field.help_text %}
+                        <div class="form-text mt-1">
+                            <i class="fas fa-info-circle me-1"></i>{{ field.help_text }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    
+                    <hr class="my-4">
+                    <div class="d-flex gap-3 justify-content-end">
+                        <a href="{% url 'datacollection:form_list' %}" class="btn btn-light rounded-pill px-4">
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary rounded-pill px-5">
+                            <i class="fas fa-paper-plane me-1"></i> Submit Data
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "core/base.html" %}
+
+{% block title %}Workplan: {{ workplan.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Annual Workplan: {{ workplan.title }}</h2>
+    <div>
+        <a href="{% url 'workplan:workplan_update' workplan.pk %}" class="btn btn-outline-primary">Edit</a>
+        <a href="{% url 'workplan:workplan_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Overview</h5>
+        <div>
+            {% if workplan.status == 'draft' %}
+                <form action="{% url 'workplan:workplan_submit' workplan.pk %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-light">Submit for Review</button>
+                </form>
+            {% elif workplan.status != 'approved' and workplan.status != 'rejected' %}
+                {% if user.role in 'reviewer_level1,reviewer_level2,reviewer_level3,administrator,super_administrator' or user.is_superuser %}
+                    <a href="{% url 'workplan:workplan_review' workplan.pk %}" class="btn btn-sm btn-warning">Review Action</a>
+                {% endif %}
+            {% endif %}
+            <span class="badge bg-light text-dark ms-2">{{ workplan.get_status_display }}</span>
+        </div>
+    </div>
+    <div class="card-body">
+        <p class="lead">{{ workplan.description }}</p>
+        <div class="row mt-4">
+            <div class="col-md-3">
+                <p class="text-muted mb-1">Fiscal Year</p>
+                <h5>{{ workplan.fiscal_year.name }}</h5>
+            </div>
+            <div class="col-md-3">
+                <p class="text-muted mb-1">Total Budget</p>
+                <h5>${{ workplan.total_budget|floatformat:2 }}</h5>
+            </div>
+            <div class="col-md-3">
+                <p class="text-muted mb-1">Approval Date</p>
+                <h5>{{ workplan.approval_date|default:"Pending" }}</h5>
+            </div>
+            <div class="col-md-3">
+                <p class="text-muted mb-1">Created At</p>
+                <h5>{{ workplan.created_at|date:"Y-m-d" }}</h5>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3">Results Framework Structures</h3>
+<div class="accordion" id="rfAccordion">
+    {% for entry in framework_entries %}
+    {% if not entry.parent %}
+    <div class="accordion-item shadow-sm mb-2 border">
+        <h2 class="accordion-header" id="heading{{ entry.id }}">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ entry.id }}" aria-expanded="false" aria-controls="collapse{{ entry.id }}">
+                <span class="fw-bold me-3">{{ entry.code }}</span> {{ entry.get_level_display }}: {{ entry.description|truncatechars:80 }}
+            </button>
+        </h2>
+        <div id="collapse{{ entry.id }}" class="accordion-collapse collapse" aria-labelledby="heading{{ entry.id }}" data-bs-parent="#rfAccordion">
+            <div class="accordion-body">
+                <p>{{ entry.description }}</p>
+                <div class="d-flex justify-content-end">
+                    <a href="{% url 'workplan:results_framework_detail' entry.pk %}" class="btn btn-sm btn-outline-info">View Details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "core/base.html" %}
+
+{% block title %}Results Framework{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Results Framework</h2>
+    <a href="{% url 'workplan:results_framework_create' %}" class="btn btn-primary">Add Result</a>
+</div>
+
+<div class="table-responsive shadow-sm">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Code</th>
+                <th>Level</th>
+                <th>Description</th>
+                <th>Fiscal Year</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in frameworks %}
+            <tr>
+                <td><a href="{% url 'workplan:results_framework_detail' item.pk %}">{{ item.code }}</a></td>
+                <td>{{ item.get_level_display }}</td>
+                <td>{{ item.description|truncatechars:100 }}</td>
+                <td>{{ item.fiscal_year.name }}</td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <a href="{% url 'workplan:results_framework_detail' item.pk %}" class="btn btn-outline-info">View</a>
+                        <a href="{% url 'workplan:results_framework_update' item.pk %}" class="btn btn-outline-primary">Edit</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center">No results framework entries found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

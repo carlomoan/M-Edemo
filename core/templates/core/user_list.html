@@ -1,0 +1,90 @@
+{% extends "core/base.html" %}
+
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center">
+        <div class="icon-box bg-primary bg-opacity-10 rounded-2 p-2 me-3">
+            <i class="fas fa-users text-primary fa-lg"></i>
+        </div>
+        <h2 class="mb-0">User Management</h2>
+    </div>
+    <a href="{% url 'core:user_create' %}" class="btn btn-primary rounded-pill">
+        <i class="fas fa-user-plus me-1"></i> Create New User
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">User</th>
+                        <th>Role</th>
+                        <th>Organization</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th class="pe-4 text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                    <span class="text-primary fw-bold">{{ u.username|first|upper }}</span>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">{{ u.get_full_name|default:u.username }}</div>
+                                    <small class="text-muted">{{ u.email }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge rounded-pill bg-info text-dark">
+                                {{ u.get_role_display }}
+                            </span>
+                        </td>
+                        <td>{{ u.organization|default:"-" }}</td>
+                        <td>{{ u.department|default:"-" }}</td>
+                        <td>
+                            {% if u.is_active %}
+                            <span class="badge rounded-pill bg-success">Active</span>
+                            {% else %}
+                            <span class="badge rounded-pill bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ u.date_joined|date:"Y-m-d" }}</td>
+                        <td class="pe-4 text-end">
+                            <div class="btn-group">
+                                <a href="{% url 'core:user_update' u.pk %}" class="btn btn-sm btn-light rounded-circle p-2 me-1" title="Edit">
+                                    <i class="fas fa-pencil-alt text-muted"></i>
+                                </a>
+                                {% if u != request.user %}
+                                <a href="{% url 'core:user_delete' u.pk %}" class="btn btn-sm btn-light rounded-circle p-2" title="Delete">
+                                    <i class="fas fa-trash text-danger"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="text-muted">
+                                <i class="fas fa-users-slash fa-3x mb-3"></i>
+                                <p class="mb-0">No users found.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

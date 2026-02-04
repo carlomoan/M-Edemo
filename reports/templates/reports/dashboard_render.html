@@ -1,0 +1,105 @@
+{% extends "core/base.html" %}
+
+{% block title %}Dashboard: {{ dashboard.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">{{ dashboard.name }}</h2>
+        <p class="text-muted mb-0">{{ dashboard.description }}</p>
+    </div>
+    <div>
+        {% if user.role in 'administrator,super_administrator' or user.is_superuser %}
+        <a href="{% url 'reports:dashboard_update' dashboard.pk %}" class="btn btn-outline-primary">Edit Configuration</a>
+        {% endif %}
+        <a href="{% url 'reports:dashboard_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<div class="row" id="dashboard-widgets">
+    {% for widget in dashboard.widgets %}
+    <div class="col-md-{{ widget.width|default:6 }} mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ widget.title }}</h5>
+                <i class="bi bi-info-circle text-muted" title="{{ widget.description }}"></i>
+            </div>
+            <div class="card-body">
+                {% if widget.type == 'chart' %}
+                <div style="height: 300px;">
+                    <canvas id="widget-chart-{{ forloop.counter }}"></canvas>
+                </div>
+                {% elif widget.type == 'stat' %}
+                <div class="text-center py-4">
+                    <h1 class="display-4 fw-bold text-primary">{{ widget.value|default:"0" }}</h1>
+                    <p class="lead text-muted">{{ widget.label }}</p>
+                </div>
+                {% elif widget.type == 'table' %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                {% for header in widget.headers %}
+                                <th>{{ header }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in widget.data %}
+                            <tr>
+                                {% for cell in row %}
+                                <td>{{ cell }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center py-5 text-muted italic">Widget type '{{ widget.type }}' not yet implemented.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <p class="text-muted italic">No widgets configured for this dashboard.</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        {% for widget in dashboard.widgets %}
+        {% if widget.type == 'chart' %}
+        const ctx{{ forloop.counter }} = document.getElementById('widget-chart-{{ forloop.counter }}').getContext('2d');
+        new Chart(ctx{{ forloop.counter }}, {
+            type: '{{ widget.chart_type|default:"bar" }}',
+            data: {
+                labels: {{ widget.labels|safe|default:"[]" }},
+                datasets: [{
+                    label: '{{ widget.title }}',
+                    data: {{ widget.data|safe|default:"[]" }},
+                    backgroundColor: 'rgba(13, 110, 253, 0.2)',
+                    borderColor: 'rgba(13, 110, 253, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        {% endif %}
+        {% endfor %}
+    });
+</script>
+{% endblock %}

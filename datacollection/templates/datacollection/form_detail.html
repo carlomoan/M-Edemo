@@ -1,0 +1,93 @@
+{% extends "core/base.html" %}
+
+{% block title %}Form Detail: {{ form_obj.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Form Detail: {{ form_obj.name }}</h2>
+    <div>
+        {% if user.role in 'administrator,super_administrator' or user.is_superuser %}
+        <a href="{% url 'datacollection:form_update' form_obj.pk %}" class="btn btn-outline-primary">Edit Form Definition</a>
+        {% endif %}
+        <a href="{% url 'datacollection:form_render' form_obj.pk %}" class="btn btn-success">Open/Fill Form</a>
+        <a href="{% url 'datacollection:form_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Form Configuration</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">{{ form_obj.description }}</p>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Form Type:</strong> {{ form_obj.get_form_type_display }}</p>
+                        {% if form_obj.indicator %}
+                        <p><strong>Linked Indicator:</strong> <a href="{% url 'workplan:indicator_detail' form_obj.indicator.pk %}">{{ form_obj.indicator.code }}</a></p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Status:</strong> 
+                            {% if form_obj.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Created By:</strong> {{ form_obj.created_by.username|default:"System" }}</p>
+                        <p><strong>Date Created:</strong> {{ form_obj.created_at|date:"Y-m-d" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Structure (Fields)</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>Label</th>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Required</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for field in form_obj.form_structure %}
+                            <tr>
+                                <td>{{ field.label }}</td>
+                                <td><code>{{ field.name }}</code></td>
+                                <td>{{ field.type }}</td>
+                                <td>{{ field.required|yesno:"Yes,No" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Usage Preview</h5>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">This form is used to collect data for Monitoring and Evaluation purposes. The data submitted via this form will be automatically linked to the specified indicator or activity.</p>
+                <div class="d-grid mt-3">
+                    <a href="{% url 'datacollection:form_render' form_obj.pk %}" class="btn btn-outline-primary">Test Render</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

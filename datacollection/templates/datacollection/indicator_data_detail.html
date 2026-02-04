@@ -1,0 +1,96 @@
+{% extends "core/base.html" %}
+
+{% block title %}Indicator Data Detail{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Indicator Data Detail</h2>
+    <div>
+        {% if entry.status == 'draft' or user.is_superuser %}
+        <a href="{% url 'datacollection:indicator_data_update' entry.pk %}" class="btn btn-outline-primary">Edit</a>
+        {% endif %}
+        <a href="{% url 'datacollection:indicator_data_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Submission Info</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Indicator:</strong> {{ entry.indicator.code }} - {{ entry.indicator.name }}</p>
+                        <p><strong>Reporting Period:</strong> {{ entry.get_reporting_period_display }}</p>
+                        <p><strong>Start Date:</strong> {{ entry.period_start_date }}</p>
+                        <p><strong>End Date:</strong> {{ entry.period_end_date }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Quantitative Value:</strong> {{ entry.value|default:"-" }}</p>
+                        <p><strong>Status:</strong> 
+                            <span class="badge 
+                                {% if entry.status == 'approved' %}bg-success
+                                {% elif entry.status == 'rejected' %}bg-danger
+                                {% elif 'review' in entry.status %}bg-warning
+                                {% else %}bg-primary{% endif %}">
+                                {{ entry.get_status_display }}
+                            </span>
+                        </p>
+                        <p><strong>Submitted By:</strong> {{ entry.submitted_by.username }}</p>
+                        <p><strong>Submitted At:</strong> {{ entry.submitted_at|date:"Y-m-d H:i" }}</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="mb-3">
+                    <p><strong>Narrative/Qualitative Data:</strong></p>
+                    <p>{{ entry.narrative|linebreaks|default:"No narrative provided." }}</p>
+                </div>
+                {% if entry.supporting_documents %}
+                <div class="mb-3">
+                    <p><strong>Supporting Documents:</strong></p>
+                    <a href="{{ entry.supporting_documents.url }}" class="btn btn-sm btn-outline-success" target="_blank">Download Attachment</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if entry.disaggregated_data %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Disaggregated Data</h5>
+            </div>
+            <div class="card-body">
+                <pre class="bg-light p-3 border rounded">{{ entry.disaggregated_data|pprint }}</pre>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Review Workflow</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <p class="mb-1 text-muted">Level 1 Review</p>
+                    <p><strong>By:</strong> {{ entry.reviewed_by_level1.username|default:"Pending" }}</p>
+                    <p><strong>Date:</strong> {{ entry.reviewed_at_level1|date:"Y-m-d"|default:"-" }}</p>
+                </div>
+                <div class="mb-3">
+                    <p class="mb-1 text-muted">Level 2 Review</p>
+                    <p><strong>By:</strong> {{ entry.reviewed_by_level2.username|default:"Pending" }}</p>
+                    <p><strong>Date:</strong> {{ entry.reviewed_at_level2|date:"Y-m-d"|default:"-" }}</p>
+                </div>
+                <div class="mb-3">
+                    <p class="mb-1 text-muted">Final Approval</p>
+                    <p><strong>By:</strong> {{ entry.approved_by.username|default:"Pending" }}</p>
+                    <p><strong>Date:</strong> {{ entry.approved_at|date:"Y-m-d"|default:"-" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
