@@ -3,6 +3,7 @@ crispy-bootstrap5==2025.6
 Django==4.2.27
 django-crispy-forms==2.5
 et_xmlfile==2.0.0
+mysqlclient==2.2.7
 openpyxl==3.1.5
 pillow==12.1.0
 psycopg2-binary==2.9.11
