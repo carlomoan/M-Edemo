@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     
     # Local apps
     'core',
+    'projects',
     'workplan',
     'datacollection',
     'reports',

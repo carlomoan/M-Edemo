@@ -25,6 +25,7 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='core/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('', include('core.urls')),
+    path('projects/', include('projects.urls')),
     path('workplan/', include('workplan.urls')),
     path('reports/', include('reports.urls')),
     path('data/', include('datacollection.urls')),
